@@ -1,0 +1,43 @@
+#!/bin/sh
+# POSIX launcher for dsh-acp-bridge.
+# Named `dsh` so clients that check the executable basename (T3 Code) keep
+# their DeepSeek probe-history isolation; non-ACP invocations pass through.
+set -eu
+
+launcher=$0
+while [ -L "$launcher" ]; do
+  directory=$(CDPATH= cd -- "$(dirname -- "$launcher")" && pwd -P)
+  target=$(readlink "$launcher")
+  case "$target" in
+    /*) launcher=$target ;;
+    *) launcher=$directory/$target ;;
+  esac
+done
+repo_dir=$(CDPATH= cd -- "$(dirname -- "$launcher")/.." && pwd -P)
+
+if [ -n "${DSH_REAL_BIN:-}" ]; then
+  :
+else
+  DSH_WRAPPER_PATH="$launcher"
+  export DSH_WRAPPER_PATH
+fi
+
+if [ -n "${DSH_BRIDGE_NODE:-}" ]; then
+  NODE_BIN="$DSH_BRIDGE_NODE"
+else
+  NODE_BIN=$(command -v node 2>/dev/null || true)
+fi
+if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
+  for candidate in "$HOME/.nvm/versions/node"/*/bin/node /opt/homebrew/bin/node /usr/local/bin/node; do
+    if [ -x "$candidate" ]; then
+      NODE_BIN="$candidate"
+      break
+    fi
+  done
+fi
+if [ -z "${NODE_BIN:-}" ]; then
+  echo "[dsh-acp-bridge] node executable not found (set DSH_BRIDGE_NODE)" >&2
+  exit 127
+fi
+
+exec "$NODE_BIN" "$repo_dir/src/index.mjs" "$@"

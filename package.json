@@ -1,0 +1,39 @@
+{
+  "name": "dsh-acp-bridge",
+  "version": "0.1.0",
+  "description": "ACP stdio bridge that exposes DeepSeek Harness skills to ACP clients such as T3 Code",
+  "type": "module",
+  "license": "MIT",
+  "author": "Maxence Robinet",
+  "bin": {
+    "dsh-acp-bridge": "bin/dsh"
+  },
+  "files": [
+    "bin",
+    "src",
+    "install.sh",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/index.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "deepseek",
+    "dsh",
+    "acp",
+    "agent-client-protocol",
+    "t3code",
+    "t3-code",
+    "agent-skills",
+    "claude-skills",
+    "skills",
+    "ai-agents",
+    "bridge"
+  ]
+}
